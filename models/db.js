@@ -1,34 +1,36 @@
-const mysql = require("mysql2");
+const mysql = require("mysql2/promise");
+require('dotenv').config();
 
-// Détection environnement
+// Pas besoin de condition complexe : TiDB exige TOUJOURS le SSL.
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 4000),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  
+  // Configuration SSL OBLIGATOIRE pour TiDB (même en dev)
+  ssl: {
+      minVersion: 'TLSv1.2',
+      rejectUnauthorized: true
+  },
 
-
-const connection = mysql.createConnection({
-  host: process.env.DB_HOST || "127.0.0.1",
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "root",
-  database: process.env.DB_NAME || "gestion_articles",
-  charset: "utf8mb4",
-
- 
+  waitForConnections: true,
+  connectionLimit: 5,
+  queueLimit: 0,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000
 });
 
-connection.connect((err) => {
-  if (err) {
-    console.error("❌ Erreur connexion MySQL:", err);
-    return;
+// Test de connexion
+(async () => {
+  try {
+    const connection = await pool.getConnection();
+    console.log("✅ Connecté à TiDB Cloud avec SSL !");
+    connection.release();
+  } catch (err) {
+    console.error("❌ Erreur connexion TiDB:", err.message);
   }
+})();
 
-  console.log("✅ Connecté à la base MySQL");
-
-  // Force UTF8 session
-  connection.query(
-    "SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci",
-    (e) => {
-      if (e) console.error("Erreur SET NAMES:", e);
-    }
-  );
-});
-
-module.exports = connection;
+module.exports = pool;
