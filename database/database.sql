@@ -38,3 +38,4 @@ INSERT INTO articles (titre, description, photo, prix, type_id) VALUES
 ('Canapé 3 places', 'Canapé en tissu gris moderne', 'images/canape.jpg', 899.50, 2),
 ('Jean Slim', 'Jean bleu taille 42', 'images/jean.jpg', 49.90, 3),
 ('Harry Potter Tome 1', 'Livre fantastique', 'images/harrypotter.jpg', 19.99, 4);
+

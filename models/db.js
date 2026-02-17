@@ -1,7 +1,7 @@
 const mysql = require("mysql2");
 
 // Détection environnement
-const isProduction = process.env.DB_HOST && process.env.DB_SSL === "true";
+
 
 const connection = mysql.createConnection({
   host: process.env.DB_HOST || "127.0.0.1",
@@ -11,10 +11,7 @@ const connection = mysql.createConnection({
   database: process.env.DB_NAME || "gestion_articles",
   charset: "utf8mb4",
 
-  // 🔐 SSL uniquement si demandé (Aiven / Render)
-  ssl: isProduction
-    ? { rejectUnauthorized: false }
-    : false,
+ 
 });
 
 connection.connect((err) => {
